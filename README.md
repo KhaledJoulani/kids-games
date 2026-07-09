@@ -1,33 +1,31 @@
-# Real animal sound files go here
+# عالم الحيوانات الصغير 🐾
 
-Drop recordings into this folder using these exact filenames (any of
-.mp3 / .ogg / .wav / .m4a works — just update the extension in
-SOUND_FILES inside index.html to match what you use):
+Arabic farm-animal games for kids (desktop): listen & match sounds, spin the wheel and mimic, match babies to parents.
 
-- cat.mp3     (القطة - meow)
-- dog.mp3     (الكلب - bark)
-- cow.mp3     (البقرة - moo)
-- lion.mp3    (الأسد - roar)
-- duck.mp3    (البطة - quack)
-- sheep.mp3   (الخروف - baa)
-- horse.mp3   (الحصان - neigh)
-- hen.mp3     (الدجاجة - cluck)
-- rabbit.mp3  (الأرنب)
-- fish.mp3    (السمكة)
-- parrot.mp3  (الببغاء)
+## Games
 
-Then in index.html, find the SOUND_FILES object near the top of the
-<script> section and set the path for each animal you've added, e.g.:
+1. **الحيوان وصوته** — hear a sound, pick the animal (one pass through all animals)
+2. **عجلة الحظ** — spin for a random animal and mimic its sound
+3. **حيوان وابنه** — drag each baby to the matching parent
 
-    const SOUND_FILES = {
-      cat: 'sounds/cat.mp3',
-      dog: 'sounds/dog.mp3',
-      ...
-    };
+## Animals
 
-Any animal left as '' will keep using the built-in synthesized sound —
-so you can replace them gradually, one at a time, without breaking
-anything.
+Cat, dog, cow, duck, sheep, horse, rooster — with local PNG images and MP3 sounds in this folder.
 
-Keep each clip short (under ~2 seconds) so it feels snappy for a
-4-year-old tapping through the game.
+## Run locally
+
+Open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
+
+## Tests
+
+Playwright is used for smoke tests (global install):
+
+```bash
+node test-games.mjs
+```

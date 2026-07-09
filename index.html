@@ -794,6 +794,12 @@ function initGame3(){
   parentsCol.innerHTML = '';
   babiesCol.innerHTML = '';
 
+  const families_copy = FAMILIES.map(f => {
+    const copyF = {...f};
+    if (f.id === 'rooster') f.pLabel = 'الدجاجة'
+    return copyF;
+  })
+
   FAMILIES.forEach(f=>{
     const slot = document.createElement('div');
     slot.className = 'parent-slot';

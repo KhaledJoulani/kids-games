@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>عالم الحيوانات الصغير 🐾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sun:#FFC93C;
+    --sky:#4EA8DE;
+    --coral:#FF6B6B;
+    --grass:#6BCB77;
+    --grape:#9B72CF;
+    --cream:#FFF9EC;
+    --ink:#2B2540;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:var(--cream);
+    font-family:'Cairo',sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Lalezar',cursive; font-weight:400; letter-spacing:.5px;}
+  button{font-family:'Cairo',sans-serif; cursor:pointer; border:none;}
+  .screen{display:none; min-height:100vh; position:relative; padding:18px 16px 40px;}
+  .screen.active{display:block;}
+
+  /* background floaters */
+  .sky-bg{position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none;}
+  .float-shape{position:absolute; opacity:.35; animation:drift 18s ease-in-out infinite;}
+  @keyframes drift{
+    0%{transform:translateY(0) translateX(0);}
+    50%{transform:translateY(-26px) translateX(14px);}
+    100%{transform:translateY(0) translateX(0);}
+  }
+  .content{position:relative; z-index:1; max-width:760px; margin:0 auto;}
+
+  /* HOME */
+  .home-title{
+    text-align:center; font-size:44px; color:var(--coral);
+    text-shadow:3px 3px 0 var(--white), 5px 5px 0 rgba(43,37,64,.12);
+    margin:6px 0 2px;
+  }
+  .home-sub{text-align:center; font-size:19px; margin:0 0 22px; font-weight:700; color:var(--ink); opacity:.75;}
+
+  .mascot-bubble{
+    display:flex; align-items:center; gap:12px; background:var(--white);
+    border-radius:24px; padding:14px 18px; max-width:520px; margin:0 auto 26px;
+    box-shadow:0 8px 0 rgba(43,37,64,.08);
+    border:3px solid var(--sun);
+  }
+  .mascot-emoji{font-size:46px; flex:0 0 auto; animation:bob 2.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-6px) rotate(-4deg);}}
+  .mascot-text{font-size:17px; font-weight:700;}
+
+  .card-grid{display:grid; grid-template-columns:1fr; gap:18px; margin-top:6px;}
+  @media(min-width:640px){.card-grid{grid-template-columns:1fr 1fr 1fr;}}
+
+  .game-card{
+    border-radius:28px; padding:24px 18px; text-align:center; color:var(--white);
+    box-shadow:0 10px 0 rgba(43,37,64,.15);
+    transition:transform .15s ease, box-shadow .15s ease;
+    position:relative; overflow:hidden;
+  }
+  .game-card:active{transform:translateY(6px); box-shadow:0 4px 0 rgba(43,37,64,.15);}
+  .game-card .icon{font-size:56px; display:block; margin-bottom:8px;}
+  .game-card h3{font-size:26px; margin:4px 0 6px;}
+  .game-card p{font-size:14px; margin:0; opacity:.95; font-weight:700; line-height:1.5;}
+  .g1{background:linear-gradient(160deg,var(--coral),#ff8f8f);}
+  .g2{background:linear-gradient(160deg,var(--sky),#7cc4ec);}
+  .g3{background:linear-gradient(160deg,var(--grass),#8fdc98);}
+
+  .meadow{
+    position:fixed; bottom:0; left:0; right:0; height:70px; z-index:0;
+    background:linear-gradient(180deg, rgba(107,203,119,0) 0%, rgba(107,203,119,.55) 100%);
+    pointer-events:none;
+  }
+
+  /* top bar shared */
+  .topbar{display:flex; align-items:center; justify-content:space-between; max-width:760px; margin:0 auto 10px;}
+  .back-btn{
+    background:var(--white); color:var(--ink); font-weight:800; font-size:16px;
+    border-radius:16px; padding:10px 16px; box-shadow:0 5px 0 rgba(43,37,64,.12);
+    display:flex; align-items:center; gap:6px;
+  }
+  .back-btn:active{transform:translateY(4px); box-shadow:0 1px 0 rgba(43,37,64,.12);}
+  .score-pill{
+    background:var(--sun); color:var(--ink); font-weight:800; font-size:16px;
+    border-radius:16px; padding:10px 16px; box-shadow:0 5px 0 rgba(43,37,64,.12);
+  }
+  .g-title{text-align:center; font-size:32px; margin:6px 0 18px;}
+  .g1-title{color:var(--coral);} .g2-title{color:var(--sky);} .g3-title{color:var(--grass);}
+
+  /* GAME 1: sound match */
+  .prompt-box{
+    background:var(--white); border-radius:26px; padding:26px 18px; text-align:center;
+    box-shadow:0 8px 0 rgba(43,37,64,.1); margin-bottom:22px; border:3px dashed var(--coral);
+  }
+  .prompt-emoji{font-size:64px; animation:wiggle 1.6s ease-in-out infinite;}
+  @keyframes wiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+  .prompt-text{font-size:20px; font-weight:800; margin-top:8px;}
+  .replay-btn{
+    margin-top:14px; background:var(--coral); color:var(--white); font-weight:800; font-size:15px;
+    border-radius:20px; padding:10px 20px; box-shadow:0 5px 0 rgba(43,37,64,.15);
+  }
+  .replay-btn:active{transform:translateY(4px); box-shadow:0 1px 0 rgba(43,37,64,.15);}
+
+  .options-row{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .option-card{
+    background:var(--white); border-radius:22px; padding:20px 6px; text-align:center;
+    box-shadow:0 7px 0 rgba(43,37,64,.12); border:3px solid transparent; font-size:52px;
+    transition:transform .12s ease;
+  }
+  .option-card:active{transform:scale(.94);}
+  .option-card.correct{border-color:var(--grass); background:#eafaec; animation:pop .4s ease;}
+  .option-card.wrong{border-color:var(--coral); background:#ffefef; animation:shake .4s ease;}
+  @keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+  .feedback-banner{
+    text-align:center; font-size:22px; font-weight:800; margin-top:18px; min-height:32px;
+  }
+  .feedback-banner.good{color:var(--grass);}
+  .feedback-banner.bad{color:var(--coral);}
+
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:5;}
+  .confetti span{position:absolute; top:-20px; font-size:22px; animation:fall 1.6s ease-in forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg); opacity:.2;}}
+
+  /* GAME 2: wheel */
+  .wheel-wrap{display:flex; flex-direction:column; align-items:center; margin-top:6px;}
+  .wheel-pointer{font-size:36px; margin-bottom:-14px; z-index:3; filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));}
+  .wheel-outer{
+    width:280px; height:280px; border-radius:50%; position:relative;
+    box-shadow:0 10px 0 rgba(43,37,64,.15), 0 0 0 10px var(--white);
+    background:conic-gradient(
+      var(--coral) 0deg 60deg,
+      var(--sun) 60deg 120deg,
+      var(--sky) 120deg 180deg,
+      var(--grass) 180deg 240deg,
+      var(--grape) 240deg 300deg,
+      #FF9F5A 300deg 360deg
+    );
+    transition:transform 3.2s cubic-bezier(.17,.67,.16,.99);
+  }
+  .wheel-seg{
+    position:absolute; top:50%; left:50%; width:120px; text-align:center; font-size:34px;
+    transform-origin:0 0;
+  }
+  .wheel-hub{
+    position:absolute; top:50%; left:50%; width:54px; height:54px; margin:-27px 0 0 -27px;
+    background:var(--white); border-radius:50%; box-shadow:0 3px 0 rgba(43,37,64,.15);
+    display:flex; align-items:center; justify-content:center; font-size:24px; z-index:2;
+  }
+  .spin-btn{
+    margin-top:26px; background:var(--sky); color:var(--white); font-size:20px; font-weight:800;
+    border-radius:24px; padding:14px 40px; box-shadow:0 6px 0 rgba(43,37,64,.18);
+  }
+  .spin-btn:active{transform:translateY(5px); box-shadow:0 1px 0 rgba(43,37,64,.18);}
+  .spin-btn:disabled{opacity:.6;}
+
+  .result-card{
+    display:none; background:var(--white); border-radius:26px; padding:24px; text-align:center;
+    box-shadow:0 8px 0 rgba(43,37,64,.1); margin-top:22px; border:3px solid var(--sky);
+  }
+  .result-card.show{display:block; animation:pop .4s ease;}
+  .result-emoji{font-size:70px; display:inline-block; animation:bounce2 1s ease-in-out infinite;}
+  @keyframes bounce2{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+  .result-name{font-size:24px; font-weight:800; margin:8px 0 2px;}
+  .result-desc{font-size:16px; font-weight:700; opacity:.8;}
+
+  /* GAME 3: matching */
+  .match-wrap{display:flex; gap:14px; justify-content:space-between; max-width:520px; margin:0 auto;}
+  .match-col{flex:1; display:flex; flex-direction:column; gap:14px;}
+  .parent-slot{
+    background:var(--white); border-radius:20px; padding:10px; text-align:center;
+    box-shadow:0 6px 0 rgba(43,37,64,.1); border:3px dashed #cfc9e6; min-height:78px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
+  }
+  .parent-slot .p-emoji{font-size:38px;}
+  .parent-slot .p-label{font-size:12px; font-weight:800; margin-top:2px;}
+  .parent-slot.filled{border-style:solid; border-color:var(--grass); background:#eafaec;}
+  .baby-tray{display:flex; flex-direction:column; gap:14px;}
+  .baby-item{
+    background:var(--white); border-radius:20px; padding:10px; text-align:center;
+    box-shadow:0 6px 0 rgba(43,37,64,.12); border:3px solid var(--grape); min-height:78px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    touch-action:none; cursor:grab; position:relative; z-index:4;
+  }
+  .baby-item .b-emoji{font-size:34px;}
+  .baby-item .b-label{font-size:12px; font-weight:800; margin-top:2px;}
+  .baby-item.dragging{box-shadow:0 14px 22px rgba(43,37,64,.25); z-index:20; cursor:grabbing;}
+  .baby-item.placed{visibility:hidden;}
+  .baby-item.wrong-shake{animation:shake .4s ease;}
+
+  .win-screen{
+    display:none; text-align:center; margin-top:20px;
+  }
+  .win-screen.show{display:block; animation:pop .5s ease;}
+  .win-screen .big-emoji{font-size:70px;}
+
+  .again-btn{
+    margin-top:16px; background:var(--grass); color:var(--white); font-weight:800; font-size:17px;
+    border-radius:20px; padding:12px 28px; box-shadow:0 6px 0 rgba(43,37,64,.15);
+  }
+  .again-btn:active{transform:translateY(4px); box-shadow:0 1px 0 rgba(43,37,64,.15);}
+
+  @media (max-width:380px){
+    .home-title{font-size:34px;}
+    .wheel-outer{width:230px; height:230px;}
+    .wheel-seg{width:100px; font-size:26px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-bg">
+  <div class="float-shape" style="top:8%; left:6%; font-size:50px;">☁️</div>
+  <div class="float-shape" style="top:14%; right:8%; font-size:40px; animation-delay:2s;">🎈</div>
+  <div class="float-shape" style="top:60%; left:4%; font-size:44px; animation-delay:4s;">☁️</div>
+  <div class="float-shape" style="top:70%; right:6%; font-size:36px; animation-delay:1s;">🌟</div>
+  <div class="float-shape" style="top:35%; right:20%; font-size:30px; animation-delay:3s;">🦋</div>
+</div>
+
+<!-- HOME SCREEN -->
+<section id="screen-home" class="screen active">
+  <div class="content">
+    <h1 class="home-title">🐾 عالم الحيوانات الصغير 🐾</h1>
+    <p class="home-sub">العب وتعلّم مع أصدقائك الحيوانات!</p>
+
+    <div class="mascot-bubble">
+      <div class="mascot-emoji">🦊</div>
+      <div class="mascot-text">مرحباً يا صديقي! اختر لعبة ولنبدأ المرح معاً 🎉</div>
+    </div>
+
+    <div class="card-grid">
+      <button class="game-card g1" onclick="goTo('game1')">
+        <span class="icon">🔊</span>
+        <h3>الحيوان وصوته</h3>
+        <p>استمع للصوت واختر الحيوان الصحيح</p>
+      </button>
+      <button class="game-card g2" onclick="goTo('game2')">
+        <span class="icon">🎡</span>
+        <h3>عجلة الحظ</h3>
+        <p>لفّ العجلة وقلّد حركة الحيوان وصوته</p>
+      </button>
+      <button class="game-card g3" onclick="goTo('game3')">
+        <span class="icon">🧩</span>
+        <h3>حيوان وابنه</h3>
+        <p>اسحب كل صغير إلى أمه الصحيحة</p>
+      </button>
+    </div>
+  </div>
+  <div class="meadow"></div>
+</section>
+
+<!-- GAME 1: animal & sound -->
+<section id="screen-game1" class="screen">
+  <div class="content">
+    <div class="topbar">
+      <button class="back-btn" onclick="goTo('home')">→ رجوع</button>
+      <div class="score-pill" id="g1-score">⭐ 0</div>
+    </div>
+    <h2 class="g-title g1-title">من يقول هذا الصوت؟</h2>
+
+    <div class="prompt-box">
+      <div class="prompt-emoji" id="g1-prompt-emoji" onclick="playAnimalSound()" style="cursor:pointer;">🔊</div>
+      <div class="prompt-text" id="g1-prompt-text">اضغط على زر الاستماع</div>
+      <button class="replay-btn" onclick="playAnimalSound()">🔁 استمع مرة أخرى</button>
+    </div>
+
+    <div class="options-row" id="g1-options"></div>
+    <div class="feedback-banner" id="g1-feedback"></div>
+  </div>
+</section>
+
+<!-- GAME 2: wheel of fortune -->
+<section id="screen-game2" class="screen">
+  <div class="content">
+    <div class="topbar">
+      <button class="back-btn" onclick="goTo('home')">→ رجوع</button>
+      <div></div>
+    </div>
+    <h2 class="g-title g2-title">عجلة الحظ 🎡</h2>
+
+    <div class="wheel-wrap">
+      <div class="wheel-pointer">🔻</div>
+      <div class="wheel-outer" id="wheel">
+        <div class="wheel-hub">🐾</div>
+      </div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">لفّ العجلة!</button>
+    </div>
+
+    <div class="result-card" id="wheel-result">
+      <div class="result-emoji" id="wheel-result-emoji">🐱</div>
+      <div class="result-name" id="wheel-result-name"></div>
+      <div class="result-desc" id="wheel-result-desc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME 3: animal & baby matching -->
+<section id="screen-game3" class="screen">
+  <div class="content">
+    <div class="topbar">
+      <button class="back-btn" onclick="goTo('home')">→ رجوع</button>
+      <div class="score-pill" id="g3-score">✅ 0 / 5</div>
+    </div>
+    <h2 class="g-title g3-title">وصّل كل صغير بأمه 🧩</h2>
+
+    <div class="match-wrap">
+      <div class="match-col" id="parents-col"></div>
+      <div class="match-col baby-tray" id="babies-col"></div>
+    </div>
+
+    <div class="win-screen" id="g3-win">
+      <div class="big-emoji">🏆🎉</div>
+      <div style="font-size:22px; font-weight:800; color:var(--grass); margin-top:6px;">أحسنت! لقد وصّلت كل العائلات!</div>
+      <button class="again-btn" onclick="initGame3()">🔄 العب مرة أخرى</button>
+    </div>
+  </div>
+</section>
+
+<div id="confetti-layer" class="confetti"></div>
+
+<script>
+/* ---------- helpers ---------- */
+function goTo(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if(name==='game1') initGame1();
+  if(name==='game2') initGame2();
+  if(name==='game3') initGame3();
+  window.speechSynthesis && window.speechSynthesis.cancel();
+}
+
+function speak(text, rate){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-SA';
+    u.rate = rate || 0.92;
+    u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+let audioCtx;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+// unlock audio on first touch/click anywhere (needed on iOS/Safari/Android)
+['pointerdown','touchstart','click'].forEach(evt=>{
+  document.addEventListener(evt, ()=>{ try{ getCtx(); }catch(e){} }, {once:true, passive:true});
+});
+
+function tone(freq, start, dur, type){
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime+start);
+  gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime+start+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+start+dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(ctx.currentTime+start);
+  osc.stop(ctx.currentTime+start+dur+0.05);
+}
+function playSuccessSound(){
+  tone(523.25,0,.18,'sine'); tone(659.25,.15,.18,'sine'); tone(783.99,.3,.28,'sine');
+}
+function playErrorSound(){
+  tone(220,0,.22,'sawtooth'); tone(180,.18,.28,'sawtooth');
+}
+
+/* ---- synthesized animal sound effects (no external audio files, no TTS needed) ---- */
+function noiseBuffer(ctx, duration){
+  const size = Math.max(1, Math.floor(ctx.sampleRate * duration));
+  const buf = ctx.createBuffer(1, size, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<size;i++) data[i] = (Math.random()*2-1) * (1 - i/size);
+  return buf;
+}
+function playNoiseBurst(ctx, t0, duration, filterFreq, gainPeak){
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(ctx, duration);
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.frequency.value = filterFreq || 800;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(gainPeak||0.3, t0+0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
+  src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  src.start(t0); src.stop(t0+duration+0.02);
+}
+function playSweep(ctx, t0, dur, f1, f2, type, gainPeak, vibratoHz, vibratoDepth){
+  const osc = ctx.createOscillator();
+  osc.type = type || 'sine';
+  const gain = ctx.createGain();
+  osc.frequency.setValueAtTime(f1, t0);
+  osc.frequency.linearRampToValueAtTime(f2, t0+dur);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(gainPeak||0.25, t0+dur*0.15);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  let vib;
+  if(vibratoHz){
+    vib = ctx.createOscillator();
+    vib.frequency.value = vibratoHz;
+    const vibGain = ctx.createGain();
+    vibGain.gain.value = vibratoDepth || 20;
+    vib.connect(vibGain); vibGain.connect(osc.frequency);
+    vib.start(t0); vib.stop(t0+dur+0.05);
+  }
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.05);
+}
+
+/* ====================================================================
+   SOUND CONFIG — this is the part you edit to use real recordings.
+   For any animal id below, set a file path (e.g. 'sounds/cat.mp3')
+   and that real file will be played instead of the synthesized sound.
+   Leave it as '' (empty string) to keep using the built-in synthesized
+   sound — nothing breaks if a file is missing or not yet added.
+
+   Recommended folder layout next to this index.html:
+     /sounds/cat.mp3
+     /sounds/dog.mp3
+     /sounds/cow.mp3
+     /sounds/lion.mp3
+     /sounds/duck.mp3
+     /sounds/sheep.mp3
+     /sounds/horse.mp3
+     /sounds/hen.mp3
+     /sounds/rabbit.mp3
+     /sounds/fish.mp3
+     /sounds/parrot.mp3
+   Any common web audio format works: .mp3, .ogg, .wav, .m4a
+==================================================================== */
+const SOUND_FILES = {
+  cat:    '',   // e.g. 'sounds/cat.mp3'
+  dog:    '',
+  cow:    '',
+  lion:   '',
+  duck:   '',
+  sheep:  '',
+  horse:  '',
+  hen:    '',
+  rabbit: '',
+  fish:   '',
+  parrot: '',
+};
+
+const SYNTH_SOUNDS = {
+  cat: (ctx)=>{ // meow
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 0.16, 650, 1050, 'sine', 0.28);
+    playSweep(ctx, t+0.14, 0.28, 1050, 480, 'sine', 0.26, 14, 15);
+  },
+  dog: (ctx)=>{ // woof woof
+    const t = ctx.currentTime;
+    [0, 0.28].forEach(off=>{
+      playSweep(ctx, t+off, 0.14, 320, 140, 'square', 0.3);
+      playNoiseBurst(ctx, t+off, 0.1, 500, 0.12);
+    });
+  },
+  cow: (ctx)=>{ // moo
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 1.0, 110, 150, 'sawtooth', 0.22, 5, 8);
+  },
+  lion: (ctx)=>{ // roar
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 1.1, 90, 160, 'sawtooth', 0.26, 6, 20);
+    playNoiseBurst(ctx, t, 1.1, 300, 0.15);
+  },
+  duck: (ctx)=>{ // quack quack
+    const t = ctx.currentTime;
+    [0, 0.22].forEach(off=>{
+      playSweep(ctx, t+off, 0.13, 420, 240, 'sawtooth', 0.28);
+    });
+  },
+  sheep: (ctx)=>{ // baaaa
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 0.7, 380, 420, 'triangle', 0.26, 9, 35);
+  },
+  horse: (ctx)=>{ // neigh
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 0.55, 320, 620, 'sawtooth', 0.25, 22, 30);
+    playSweep(ctx, t+0.5, 0.35, 600, 260, 'sawtooth', 0.22, 18, 25);
+  },
+  hen: (ctx)=>{ // cluck cluck cluck
+    const t = ctx.currentTime;
+    [0, 0.14, 0.3].forEach((off,i)=>{
+      playSweep(ctx, t+off, 0.09, 620+i*30, 720+i*30, 'square', 0.22);
+    });
+  },
+  rabbit: (ctx)=>{ // little squeak/boing
+    const t = ctx.currentTime;
+    playSweep(ctx, t, 0.18, 700, 1200, 'triangle', 0.22);
+    playSweep(ctx, t+0.16, 0.12, 1000, 600, 'triangle', 0.18);
+  },
+  fish: (ctx)=>{ // blub blub
+    const t = ctx.currentTime;
+    [0, 0.24].forEach(off=>{
+      playSweep(ctx, t+off, 0.14, 320, 200, 'sine', 0.2);
+    });
+  },
+  parrot: (ctx)=>{ // cheerful chirps
+    const t = ctx.currentTime;
+    [ [0,880], [0.14,988], [0.28,784] ].forEach(([off,f])=>{
+      playSweep(ctx, t+off, 0.12, f, f+60, 'square', 0.2);
+    });
+  }
+};
+
+// Plays the built-in synthesized sound for an animal id.
+function playSynthSound(id){
+  try{
+    const ctx = getCtx();
+    const fn = SYNTH_SOUNDS[id];
+    if(fn) fn(ctx);
+  }catch(e){}
+}
+
+// Public entry point used everywhere in the game: tries a real audio
+// file first (if one is configured in SOUND_FILES), and transparently
+// falls back to the synthesized sound if there's no file, the file
+// fails to load, or the browser blocks playback for any reason.
+const audioFileCache = {};
+function playCreatureSound(id){
+  const path = SOUND_FILES[id];
+  if(!path){
+    playSynthSound(id);
+    return;
+  }
+  let handled = false;
+  const fallback = ()=>{ if(!handled){ handled = true; playSynthSound(id); } };
+
+  let audio = audioFileCache[path];
+  if(!audio){
+    audio = new Audio(path);
+    audio.preload = 'auto';
+    audioFileCache[path] = audio;
+  }
+  audio.currentTime = 0;
+  audio.onerror = fallback;
+  const playPromise = audio.play();
+  if(playPromise && playPromise.catch) playPromise.catch(fallback);
+}
+function burstConfetti(){
+  const layer = document.getElementById('confetti-layer');
+  const emojis = ['🎉','⭐','🎈','✨','🌟'];
+  for(let i=0;i<18;i++){
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = Math.random()*100+'vw';
+    s.style.animationDelay = (Math.random()*.4)+'s';
+    s.style.fontSize = (16+Math.random()*18)+'px';
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 2200);
+  }
+}
+
+const encourageGood = ['أحسنت! 🎉','ممتاز! ⭐','رائع جداً! 👏','برافو عليك! 🥳','شاطر جداً! ✨'];
+const encourageBad = ['حاول مرة أخرى! 💪','قريب جداً، حاول ثانية!','لا بأس، جرّب مرة أخرى! 🙂'];
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+/* ---------- shared animal data ---------- */
+const ANIMALS = [
+  {id:'cat', emoji:'🐱', name:'القطة', sound:'مياو مياو'},
+  {id:'dog', emoji:'🐶', name:'الكلب', sound:'هاو هاو'},
+  {id:'cow', emoji:'🐄', name:'البقرة', sound:'موووو'},
+  {id:'lion', emoji:'🦁', name:'الأسد', sound:'رووووار'},
+  {id:'duck', emoji:'🦆', name:'البطة', sound:'باق باق'},
+  {id:'sheep', emoji:'🐑', name:'الخروف', sound:'بععع'},
+  {id:'horse', emoji:'🐴', name:'الحصان', sound:'هييه'},
+  {id:'hen', emoji:'🐔', name:'الدجاجة', sound:'قوقوقو'},
+];
+
+/* ================= GAME 1 ================= */
+let g1Score = 0;
+let g1Current = null;
+let g1Locked = false;
+
+function initGame1(){
+  g1Score = 0;
+  document.getElementById('g1-score').textContent = '⭐ 0';
+  document.getElementById('g1-feedback').textContent = '';
+  nextG1Round();
+}
+
+function nextG1Round(){
+  g1Locked = false;
+  document.getElementById('g1-feedback').textContent = '';
+  document.getElementById('g1-feedback').className = 'feedback-banner';
+
+  const correct = ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+  g1Current = correct;
+  let pool = ANIMALS.filter(a=>a.name!==correct.name);
+  pool.sort(()=>Math.random()-0.5);
+  const options = [correct, pool[0], pool[1]].sort(()=>Math.random()-0.5);
+
+  document.getElementById('g1-prompt-emoji').textContent = '🔊';
+  document.getElementById('g1-prompt-text').textContent = 'من يقول: ' + correct.sound + ' ؟';
+
+  const optRow = document.getElementById('g1-options');
+  optRow.innerHTML = '';
+  options.forEach(a=>{
+    const div = document.createElement('button');
+    div.className = 'option-card';
+    div.textContent = a.emoji;
+    div.onclick = ()=>chooseG1(a, div);
+    optRow.appendChild(div);
+  });
+
+  setTimeout(playAnimalSound, 300);
+}
+
+function playAnimalSound(){
+  if(!g1Current) return;
+  playCreatureSound(g1Current.id);
+}
+
+function chooseG1(a, el){
+  if(g1Locked) return;
+  g1Locked = true;
+  const feedback = document.getElementById('g1-feedback');
+  if(a.name === g1Current.name){
+    el.classList.add('correct');
+    feedback.textContent = pick(encourageGood);
+    feedback.className = 'feedback-banner good';
+    playSuccessSound();
+    burstConfetti();
+    g1Score++;
+    document.getElementById('g1-score').textContent = '⭐ ' + g1Score;
+    speak(pick(['أحسنت','ممتاز','برافو عليك']) + '! هذه هي ' + g1Current.name);
+    setTimeout(nextG1Round, 1600);
+  } else {
+    el.classList.add('wrong');
+    feedback.textContent = pick(encourageBad);
+    feedback.className = 'feedback-banner bad';
+    playErrorSound();
+    speak('حاول مرة أخرى');
+    setTimeout(()=>{
+      el.classList.remove('wrong');
+      g1Locked = false;
+    }, 900);
+  }
+}
+
+/* ================= GAME 2 ================= */
+const PETS = [
+  {id:'cat', emoji:'🐱', name:'القطة', desc:'القطة تمشي بهدوء وتقول: مياو مياو'},
+  {id:'dog', emoji:'🐶', name:'الكلب', desc:'الكلب يجري ويلعب ويقول: هاو هاو'},
+  {id:'rabbit', emoji:'🐰', name:'الأرنب', desc:'الأرنب يقفز عالياً في الحديقة'},
+  {id:'fish', emoji:'🐟', name:'السمكة', desc:'السمكة تسبح بسرعة في الماء'},
+  {id:'parrot', emoji:'🦜', name:'الببغاء', desc:'الببغاء يطير ويردد الكلمات'},
+  {id:'horse', emoji:'🐴', name:'الحصان', desc:'الحصان يجري بسرعة ويقول: هييه'},
+];
+let wheelRotation = 0;
+let spinning = false;
+
+function initGame2(){
+  const wheel = document.getElementById('wheel');
+  wheel.innerHTML = '<div class="wheel-hub">🐾</div>';
+  PETS.forEach((p,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'wheel-seg';
+    const angle = i*60 + 30;
+    seg.style.transform = 'rotate('+angle+'deg) translate(70px, -17px)';
+    seg.textContent = p.emoji;
+    wheel.appendChild(seg);
+  });
+  document.getElementById('wheel-result').classList.remove('show');
+  document.getElementById('spin-btn').disabled = false;
+}
+
+function spinWheel(){
+  if(spinning) return;
+  spinning = true;
+  document.getElementById('spin-btn').disabled = true;
+  document.getElementById('wheel-result').classList.remove('show');
+
+  const spins = 5 + Math.floor(Math.random()*3);
+  const randomOffset = Math.floor(Math.random()*360);
+  wheelRotation += spins*360 + randomOffset;
+
+  const wheel = document.getElementById('wheel');
+  wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
+
+  setTimeout(()=>{
+    const normalized = wheelRotation % 360;
+    const pointerAngle = (360 - normalized) % 360;
+    let idx = Math.floor(pointerAngle / 60) % 6;
+    const pet = PETS[idx];
+
+    document.getElementById('wheel-result-emoji').textContent = pet.emoji;
+    document.getElementById('wheel-result-name').textContent = pet.name;
+    document.getElementById('wheel-result-desc').textContent = pet.desc;
+    document.getElementById('wheel-result').classList.add('show');
+    playCreatureSound(pet.id);
+    setTimeout(()=>{ playSuccessSound(); burstConfetti(); }, 500);
+    speak(pet.name + '! ' + pet.desc);
+
+    spinning = false;
+    document.getElementById('spin-btn').disabled = false;
+  }, 3300);
+}
+
+/* ================= GAME 3 ================= */
+const FAMILIES = [
+  {id:'cat', pEmoji:'🐱', pLabel:'أم القطة', bEmoji:'🐈', bLabel:'صغير القطة'},
+  {id:'dog', pEmoji:'🐶', pLabel:'أم الكلب', bEmoji:'🐕', bLabel:'صغير الكلب'},
+  {id:'hen', pEmoji:'🐔', pLabel:'أم الدجاجة', bEmoji:'🐤', bLabel:'الكتكوت'},
+  {id:'duck', pEmoji:'🦆', pLabel:'أم البطة', bEmoji:'🐥', bLabel:'صغير البطة'},
+  {id:'cow', pEmoji:'🐮', pLabel:'أم البقرة', bEmoji:'🐄', bLabel:'العجل'},
+];
+let g3Matched = 0;
+let g3Drag = null;
+
+function initGame3(){
+  g3Matched = 0;
+  document.getElementById('g3-score').textContent = '✅ 0 / ' + FAMILIES.length;
+  document.getElementById('g3-win').classList.remove('show');
+
+  const parentsCol = document.getElementById('parents-col');
+  const babiesCol = document.getElementById('babies-col');
+  parentsCol.innerHTML = '';
+  babiesCol.innerHTML = '';
+
+  FAMILIES.forEach(f=>{
+    const slot = document.createElement('div');
+    slot.className = 'parent-slot';
+    slot.dataset.id = f.id;
+    slot.innerHTML = '<div class="p-emoji">'+f.pEmoji+'</div><div class="p-label">'+f.pLabel+'</div>';
+    parentsCol.appendChild(slot);
+  });
+
+  const shuffled = [...FAMILIES].sort(()=>Math.random()-0.5);
+  shuffled.forEach(f=>{
+    const item = document.createElement('div');
+    item.className = 'baby-item';
+    item.dataset.id = f.id;
+    item.innerHTML = '<div class="b-emoji">'+f.bEmoji+'</div><div class="b-label">'+f.bLabel+'</div>';
+    babiesCol.appendChild(item);
+    attachDrag(item);
+  });
+
+  speak('اسحب كل صغير إلى أمه الصحيحة');
+}
+
+function attachDrag(item){
+  item.addEventListener('pointerdown', (e)=>{
+    if(item.classList.contains('placed')) return;
+    e.preventDefault();
+    const rect = item.getBoundingClientRect();
+    g3Drag = {
+      el:item,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      startLeft: rect.left,
+      startTop: rect.top
+    };
+    item.classList.add('dragging');
+    item.style.position = 'fixed';
+    item.style.width = rect.width+'px';
+    item.style.left = rect.left+'px';
+    item.style.top = rect.top+'px';
+    item.setPointerCapture(e.pointerId);
+  });
+
+  item.addEventListener('pointermove', (e)=>{
+    if(!g3Drag || g3Drag.el!==item) return;
+    item.style.left = (e.clientX - g3Drag.offsetX)+'px';
+    item.style.top = (e.clientY - g3Drag.offsetY)+'px';
+  });
+
+  item.addEventListener('pointerup', (e)=>{
+    if(!g3Drag || g3Drag.el!==item) return;
+    handleDrop(item, e.clientX, e.clientY);
+    g3Drag = null;
+  });
+}
+
+function handleDrop(item, x, y){
+  item.classList.remove('dragging');
+  const slots = document.querySelectorAll('.parent-slot');
+  let landed = null;
+  slots.forEach(slot=>{
+    const r = slot.getBoundingClientRect();
+    if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) landed = slot;
+  });
+
+  if(landed && !landed.classList.contains('filled')){
+    if(landed.dataset.id === item.dataset.id){
+      // correct
+      landed.classList.add('filled');
+      item.classList.add('placed');
+      item.style.position = '';
+      item.style.left = ''; item.style.top = ''; item.style.width='';
+      playSuccessSound();
+      burstConfetti();
+      g3Matched++;
+      document.getElementById('g3-score').textContent = '✅ ' + g3Matched + ' / ' + FAMILIES.length;
+      const fam = FAMILIES.find(f=>f.id===item.dataset.id);
+      speak(pick(['أحسنت','ممتاز','رائع']) + '! هذا صغير ' + fam.pLabel);
+      if(g3Matched === FAMILIES.length){
+        setTimeout(()=>{
+          document.getElementById('g3-win').classList.add('show');
+          speak('أحسنت! لقد وصّلت كل العائلات!');
+        }, 500);
+      }
+      return;
+    } else {
+      playErrorSound();
+      item.classList.add('wrong-shake');
+      speak('حاول مرة أخرى');
+      setTimeout(()=>item.classList.remove('wrong-shake'), 400);
+    }
+  }
+  // return to original spot (reset inline position -> flows back into tray)
+  item.style.position = '';
+  item.style.left = '';
+  item.style.top = '';
+  item.style.width = '';
+}
+</script>
+</body>
+</html>
